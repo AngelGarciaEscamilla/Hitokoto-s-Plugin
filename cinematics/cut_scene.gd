@@ -30,11 +30,14 @@ func add_current_cutscene() -> void:
 		scene[property_data_name] = data_nodes
 	add_child(scene)
 
-func freeze_data_nodes() -> void:
-	for node in data:
-		if "cam_target" in get_node(node) && get_node(node).cam_target is Node3D:
-			get_node(node).cam_target.rotation.x = 0
-		method(get_node(node),"freeze",[true])
+func set_states_nodes() -> void:
+	for node_path in data:
+		var node = get_node_or_null(node_path)
+		if "cam_target" in node && node.cam_target is Node3D:
+			node.cam_target.rotation.x = 0
+		if is_instance_valid(node) && node.has_signal("disrupted"):
+			node.emit_signal("disrupted")
+		method(node,"freeze",[true])
 
 func setting_nodes_in_cutscene() -> void:
 	if !scene:return
@@ -62,7 +65,7 @@ func play() -> void:
 	data_positions = []
 	emit_signal("enter")
 	scene = packed_scene.instantiate()
-	freeze_data_nodes()
+	set_states_nodes()
 	add_current_cutscene()
 	setting_nodes_in_cutscene()
 	cam = find_camera(scene)
@@ -83,6 +86,8 @@ func stop() -> void:
 		method(get_node(node),"exit_cutscene",[])
 	for node in data:
 		method(get_node(node),"freeze",[false])
+	if scene.has_method("stop"):
+		await scene.stop()
 	current_camera.make_current()
 	scene.queue_free()
 

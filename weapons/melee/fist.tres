@@ -12,11 +12,11 @@ metadata/_custom_type_script = "uid://dxy5ox0runloa"
 [resource]
 script = ExtResource("2_tjecq")
 type_weapon = "fist"
-duration_anim = 1.0
 damage_amount = 20.0
 scope = 1.0
 bullet_size = Vector3(0.5, 0.5, 0.5)
 hitbox_size = Vector3(0.1, 0.1, 0.1)
 img = ExtResource("2_i6r4i")
 name = SubResource("Resource_ojs63")
+duration_anim = 1.0
 metadata/_custom_type_script = "uid://bum7vocry2bty"

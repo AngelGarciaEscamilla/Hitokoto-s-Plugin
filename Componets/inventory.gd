@@ -281,7 +281,7 @@ func user_front_asset() -> Variant:
 		return null
 	for area in asset.find_children("*", "Area3D", true, false):
 		for body in area.get_overlapping_bodies():
-			if body == user or user.is_ancestor_of(body):
+			if body == user || user.is_ancestor_of(body):
 				continue
 
 			return body
@@ -648,7 +648,6 @@ func add_current_weapon(weapon: Weapon) -> void:
 			stop_animation("aim"+current_weapon.type_weapon)
 		drop_current_item()
 		set_weapon(current_slot,weapon)
-		current_weapon = weapon
 		reboot_asset_in_hand()
 		load_weapon(weapon,true,false)
 
@@ -705,6 +704,8 @@ func add_item_in_hand(item:Asset) -> void:
 	has(slot,"weapon",get_weapon(current_slot))
 	hand_target.add_child(slot)
 	slot.scale = global_scale(slot)
+	if slot is RigidBody3D:
+		slot.sleeping = true
 	current_asset_method("load")
 
 func no_load_asset() -> bool:
@@ -1004,6 +1005,8 @@ func add_attachment_gun(weapon: Weapon,slot_num:int) -> void:
 	for child in anchor.get_children():
 		child.queue_free()
 	anchor.add_child(weapon_instance)
+	if weapon_instance is RigidBody3D:
+		weapon_instance.sleeping = true
 	weapon_instance.scale = global_scale(weapon_instance)
 
 func show_all_attachment() -> void:
@@ -1104,6 +1107,8 @@ func get_weapon(slot:int) -> Weapon:
 
 func set_weapon(slot:int,weapon:Weapon) -> void:
 	slots[slot] = weapon
+	if slot == current_slot:
+		current_weapon = weapon
 
 func get_charger(slot:int) -> float:
 	return slots[slot].current_charger

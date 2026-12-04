@@ -11,6 +11,7 @@ extends Node3D
 
 #setting the interpolation for the foot planting
 
+@export var active : bool = true
 @export var foots : Array[Array]
 @export var skeleton: Skeleton3D
 @export var interpolation : float = 30.0
@@ -25,7 +26,7 @@ func _ready() -> void:
 	for i in foots:
 		bones_idx.append(skeleton.find_bone(i[4]))
 		get_node_or_null(i[0]).start()
-	var root = get_parent().get_parent().get_parent().get_parent()
+	var root = get_parent().get_parent().get_parent().get_parent().get_parent()
 	if !(root is Window) && !user:
 		user = root
 	_add_user_exceptions(user)
@@ -39,7 +40,7 @@ func _add_user_exceptions(node: Node) -> void:
 		_add_user_exceptions(child)
 
 func _physics_process(delta: float) -> void:
-	if !user:return
+	if !user || !active :return
 	for i in range(foots.size()):
 		var ik : SkeletonIK3D = get_node_or_null(foots[i][0])
 		var ray : RayCast3D = get_node_or_null(foots[i][1])

@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" uid="uid://dj6ax7ivt2jxr" path="res://addons/Hitokoto´s Plugin/weapons/melee/bullet.tscn" id="23_8bdiv"]
 [ext_resource type="Script" uid="uid://bre3hs2ph4cjw" path="res://addons/Hitokoto´s Plugin/item/item_resource.gd" id="23_brtl8"]
 [ext_resource type="AudioStream" uid="uid://bc7gh32iweuv1" path="res://addons/Hitokoto´s Plugin/audio/wait.mp3" id="23_u3vuk"]
+[ext_resource type="Script" uid="uid://ui0nqqye7n4t" path="res://addons/Hitokoto´s Plugin/scenes/test/test_.gd" id="24_h2alf"]
 [ext_resource type="Resource" uid="uid://dxuduh3uyhk0f" path="res://addons/Hitokoto´s Plugin/weapons/melee/revolver_white.tres" id="24_qgejc"]
 [ext_resource type="Script" uid="uid://cr4x8io65ig3s" path="res://addons/Hitokoto´s Plugin/furniture/BulbLight.gd" id="24_u50qv"]
 [ext_resource type="Script" uid="uid://duidjh2ou2muh" path="res://addons/Hitokoto´s Plugin/ambient/time/clock.gd" id="26_bmvok"]
@@ -43,7 +44,6 @@
 [ext_resource type="Script" uid="uid://2j03bofleeam" path="res://addons/Hitokoto´s Plugin/UI/UI.gd" id="30_lhud8"]
 [ext_resource type="Script" uid="uid://bung0s3emq7k2" path="res://addons/Hitokoto´s Plugin/dialogue/dialogueData.gd" id="31_5rxwi"]
 [ext_resource type="Environment" uid="uid://ryq6apmj1dqu" path="res://addons/Hitokoto´s Plugin/shaders/clouds.tres" id="31_8bdiv"]
-[ext_resource type="PackedScene" uid="uid://btb35g1bin5fc" path="res://addons/Hitokoto´s Plugin/player/model/humanoid.tscn" id="32_s5fh0"]
 [ext_resource type="Resource" uid="uid://cgeybbcmqpeem" path="res://addons/Hitokoto´s Plugin/mission/the dog.tres" id="35_brtl8"]
 [ext_resource type="ArrayMesh" uid="uid://bwsvmxja4m31u" path="res://addons/Hitokoto´s Plugin/furniture/models/steps.obj" id="37_7hfam"]
 [ext_resource type="PackedScene" uid="uid://dih4m51rormrf" path="res://addons/Hitokoto´s Plugin/weapons/revolver/revolver2.tscn" id="38_qgejc"]
@@ -55,6 +55,7 @@
 [ext_resource type="Script" uid="uid://cub5lqivv1hyp" path="res://addons/Hitokoto´s Plugin/cinematics/cut_scene.gd" id="44_df2rt"]
 [ext_resource type="Script" uid="uid://bxw3dqk8xcd4v" path="res://addons/Hitokoto´s Plugin/dialogue/timeline.gd" id="44_pqayd"]
 [ext_resource type="PackedScene" uid="uid://dn2gu4ekt4q4p" path="res://addons/Hitokoto´s Plugin/scenes/test/test.tscn" id="45_bn43r"]
+[ext_resource type="PackedScene" uid="uid://doo1vpr8flmse" path="res://addons/Hitokoto´s Plugin/player/model/human.tscn" id="49_h2alf"]
 [ext_resource type="Resource" uid="uid://cvrfx2t72lrw2" path="res://addons/Hitokoto´s Plugin/weapons/melee/triangle.tres" id="51_3xpcf"]
 [ext_resource type="PackedScene" uid="uid://dn5efjfg2xla" path="res://addons/Hitokoto´s Plugin/UI/death Screen.tscn" id="51_bn43r"]
 [ext_resource type="Script" uid="uid://bwlst6wr3qxd6" path="res://addons/Hitokoto´s Plugin/cinematics/close_up.gd" id="51_cc03v"]
@@ -65,6 +66,7 @@
 [ext_resource type="Script" uid="uid://bp1l4yxiw8522" path="res://addons/Hitokoto´s Plugin/mission/Mission_starter.gd" id="55_lhud8"]
 [ext_resource type="Script" uid="uid://c2r1107bvqr3l" path="res://addons/Hitokoto´s Plugin/UI/ScreenCallBack.gd" id="55_s5fh0"]
 [ext_resource type="AudioStream" uid="uid://bijx1fyl2oevt" path="res://addons/Hitokoto´s Plugin/resources/sounds/button7.wav" id="56_pqayd"]
+[ext_resource type="Resource" uid="uid://bfwoq6j31bdd1" path="res://addons/Hitokoto´s Plugin/weapons/melee/fist.tres" id="57_3xpcf"]
 [ext_resource type="PackedScene" uid="uid://b87fcv5x8ouxv" path="res://addons/Hitokoto´s Plugin/item/readable/document.tscn" id="59_bn43r"]
 
 [sub_resource type="Resource" id="Resource_qgejc"]
@@ -155,10 +157,11 @@ add_dependence = null
 condition_value = null
 metadata/_custom_type_script = "uid://bung0s3emq7k2"
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_wdxcr"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_h2alf"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_g4v7s"]
-radius = 0.3
+[sub_resource type="SphereShape3D" id="SphereShape3D_g4v7s"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_g4v7s"]
 
 [sub_resource type="Resource" id="Resource_b5u4b"]
 script = ExtResource("21_tfwsm")
@@ -415,6 +418,7 @@ metadata/_custom_type_script = "uid://b83q2fhcgpadc"
 process_mode = 1
 script = ExtResource("8_5rxwi")
 JUMP_SIZE = 190.0
+time_jump_anim = 1.5
 time_fall = 1.0
 metadata/_custom_type_script = "uid://tafqwm4yq813"
 
@@ -492,9 +496,11 @@ bus = &"SFX"
 script = ExtResource("21_lhud8")
 metadata/_custom_type_script = "uid://t6278ijmdsgj"
 
-[node name="test" type="MeshInstance3D" parent="." unique_id=1435927014]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.0672, 1.55162, -17.8004)
+[node name="test" type="MeshInstance3D" parent="." unique_id=1435927014 node_paths=PackedStringArray("node")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9546432, 1.55162, -17.8004)
 mesh = SubResource("BoxMesh_lbqgv")
+script = ExtResource("24_h2alf")
+node = NodePath("../CutScene")
 
 [node name="target_hand" type="Marker3D" parent="test" unique_id=2127930684]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.858688)
@@ -569,7 +575,7 @@ transform = Transform3D(1.0000005, 0, 0, 0, -0.51503694, 0.8571655, 0, -0.857165
 script = ExtResource("15_w0aq2")
 
 [node name="CutScene" type="Node3D" parent="." unique_id=2058591890]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7836056, 1.9392518, -15.388851)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7836056, 1.665466, -15.388851)
 script = ExtResource("44_df2rt")
 packed_scene = ExtResource("45_bn43r")
 data = Array[NodePath]([NodePath("../Player"), NodePath("../NPC")])
@@ -580,7 +586,7 @@ transform = Transform3D(-3.6955277e-07, 0, 0.9999999, 0, 1, 0, -0.9999999, 0, -3
 weapon = ExtResource("24_qgejc")
 
 [node name="Player" type="CharacterBody3D" parent="." unique_id=895990541]
-transform = Transform3D(0.9999999, 0, 3.258414e-07, 0, 1, 0, -3.258414e-07, 0, 0.9999999, -5.661929, 0.8211138, -21.66053)
+transform = Transform3D(0.9999999, 0, 3.258414e-07, 0, 1, 0, -3.258414e-07, 0, 0.9999999, -11.51525, 0.8228321, -11.169961)
 collision_layer = 12
 collision_mask = 12
 floor_snap_length = 0.04
@@ -601,7 +607,7 @@ interact_key = "e"
 aim_key = "Mouse2"
 undo_key = "1"
 use_key = "q"
-time_get_up = 1.0
+time_get_up = 11.2
 time_fall = 1.0
 default = SubResource("Resource_3xpcf")
 slots = Array[ExtResource("43_8bdiv")]([null, ExtResource("51_3xpcf"), null])
@@ -619,8 +625,8 @@ inventory_slots = Array[ExtResource("23_brtl8")]([ExtResource("41_s5fh0"), null,
 dialogues_damage = Array[ExtResource("31_5rxwi")]([SubResource("Resource_kv82n"), SubResource("Resource_lhud8")])
 exhausted_dialogue = SubResource("Resource_wa62t")
 dialogue_fall = SubResource("Resource_brtl8")
-model_scene = ExtResource("32_s5fh0")
-collision_shape = SubResource("CapsuleShape3D_wdxcr")
+model_scene = ExtResource("49_h2alf")
+collision_shape = SubResource("CapsuleShape3D_h2alf")
 bone_neck = "mixamorig_Head"
 bone_torso = "mixamorig_Spine2"
 name_path = "Player"
@@ -668,11 +674,19 @@ enabled = true
 key_hud = "f3"
 metadata/_custom_type_script = "uid://cccttabml57hn"
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Player" unique_id=1247187108]
-shape = SubResource("CapsuleShape3D_g4v7s")
-
 [node name="Camera3D" type="Camera3D" parent="Player" unique_id=597784866]
-transform = Transform3D(1.0000001, 0, -5.684342e-14, 0, 1, 0, 5.684342e-14, 0, 1.0000001, -4.7683716e-07, 0.63196504, 1.86767)
+transform = Transform3D(1.0000001, 1.1660704e-07, 2.1579012e-08, -1.1660693e-07, 0.9337738, 0.35786387, 2.1579524e-08, -0.3578639, 0.93377393, 2.861023e-06, 0.98756695, 1.9195852)
+
+[node name="ball" type="RigidBody3D" parent="." unique_id=600588601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.57144, 23.440268, 0.49231434)
+collision_layer = 257
+collision_mask = 257
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ball" unique_id=1060871270]
+shape = SubResource("SphereShape3D_g4v7s")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ball" unique_id=215666148]
+mesh = SubResource("SphereMesh_g4v7s")
 
 [node name="NPC" type="CharacterBody3D" parent="." unique_id=927159907 node_paths=PackedStringArray("target_look")]
 transform = Transform3D(-4.371138e-08, 0, 0.9999999, 0, 1, 0, -0.9999999, 0, -4.371138e-08, -20.610317, 0.84333897, -21.257298)
@@ -683,13 +697,16 @@ target_look = NodePath("../Player")
 target = NodePath("../target")
 timeline = SubResource("Resource_uhj0f")
 distance_interact = 2.0
-default = SubResource("Resource_3xpcf")
-slots = Array[ExtResource("23_brtl8")]([ExtResource("41_s5fh0"), null, null])
-gun_attachment = Array[Array]([[2, "holster_left", "Melee"], [1, "holster_right", "Melee"], [2, "holster_left", "Short"], [1, "holster_right", "Short"], [2, "gun_upper_back", "Large"], [1, "gun_shoulder", "Large"]])
-inventory_slots = Array[ExtResource("23_brtl8")]([null, null, null])
+range_blocked_wall = 35.0
+max_wall_angle = 0.8
+step_height = 50.0
+save_slot = false
+slot = 1
+default = ExtResource("57_3xpcf")
+gun_attachment = Array[Array]([])
 dialogues_damage = Array[ExtResource("31_5rxwi")]([SubResource("Resource_s5fh0")])
 WALK_SPEED = 3.3
-model_scene = ExtResource("32_s5fh0")
+model_scene = ExtResource("49_h2alf")
 collision_shape = SubResource("CapsuleShape3D_qgejc")
 bone_neck = "mixamorig_Head"
 bone_torso = "mixamorig_Spine2"
@@ -697,7 +714,7 @@ name_path = "NPC"
 metadata/_custom_type_script = "uid://ccu6rfa11wigy"
 
 [node name="CloseUp" type="Area3D" parent="." unique_id=1726554988]
-transform = Transform3D(2, 0, -5.684342e-14, 0, 2, 0, 5.684342e-14, 0, 2, -0.3246932, 1.0581703, -17.967163)
+transform = Transform3D(2, 0, -5.684342e-14, 0, 2, 0, 5.684342e-14, 0, 2, -0.3246932, 1.0581703, -9.163652)
 collision_layer = 9
 collision_mask = 9
 monitorable = false
@@ -765,7 +782,7 @@ script = ExtResource("55_s5fh0")
 metadata/_custom_type_script = "uid://c2r1107bvqr3l"
 
 [node name="pivoteMission" type="MeshInstance3D" parent="." unique_id=1135329866]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.40827, 1.33252, -15.5937)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13.859249, 1.33252, -15.5937)
 mesh = SubResource("CapsuleMesh_e4ic2")
 
 [node name="Ammo" type="Area3D" parent="." unique_id=576954510]

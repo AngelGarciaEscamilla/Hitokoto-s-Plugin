@@ -60,6 +60,7 @@ var collision : CollisionShape3D = CollisionShape3D.new()
 @export var can_move : bool = true:
 	set(value):
 		can_move = value
+		quiet()
 		emit_signal("set_move")
 
 @export var can_run : bool = true:
@@ -134,6 +135,7 @@ signal received_damage(damage:float)
 signal dead
 signal set_move
 signal in_target
+signal disrupted
 
 
 
@@ -150,6 +152,10 @@ func setup_references_entity() -> void:
 
 func create_alignment() -> void:
 	add_child(alignment)
+
+func quiet() -> void:
+	velocity.x = 0
+	velocity.z = 0
 
 
 func find_bones() -> void:
@@ -411,6 +417,40 @@ func is_walk_back() -> bool:
 func is_walk() -> bool:
 	return get_direction() == Direction.FORWARD || get_direction() == Direction.FORWARD_RIGHT || get_direction() == Direction.FORWARD_LEFT
 
+func get_surface_angle(distance: float = 2.0) -> float:
+	var space_state = get_world_3d().direct_space_state
+
+	var exclude: Array[RID] = []
+	var nodes: Array[Node] = [self]
+
+	while !nodes.is_empty():
+		var node = nodes.pop_back()
+
+		if node is CollisionObject3D:
+			exclude.append(node.get_rid())
+
+		nodes.append_array(node.get_children())
+
+	var query = PhysicsRayQueryParameters3D.create(
+		global_position,
+		global_position + Vector3.DOWN * distance
+	)
+	query.exclude = exclude
+
+	var result = space_state.intersect_ray(query)
+
+	if result.is_empty():
+		return 0.0
+
+	return rad_to_deg(result.normal.angle_to(Vector3.UP))
+
+func get_floor() -> Object:
+	for i in get_slide_collision_count():
+		var collision = get_slide_collision(i)
+		if collision.get_normal().dot(Vector3.UP) > 0.7:
+			return collision.get_collider()
+	return null
+
 
 ###############################################################################################################################################
 #ANIMATION
@@ -445,16 +485,18 @@ func unset_ik_pos(ik:SkeletonIK3D,target:Node3D,transform:Transform3D,transition
 	ik.stop()
 
 
-func has_animation(animation:String) -> bool:
+func has_animation(animation:String,show_error:bool=true) -> bool:
 	var anim : String = PARAMETERSPATH+animation+BLENDAMOUNTPATH
 	var node_tr : AnimationNodeBlendTree = animation_tree.tree_root
-	if !node_tr.has_node(animation):
+	if !node_tr.has_node(animation) && show_error:
 		push_error("not found animation: "+anim+", in "+self.name)
 	return node_tr.has_node(animation)
 
-func play(animation:String,time:float=0.0,interpolation:float=0.2) -> void:
+func play(animation:String,time:float=0.0,interpolation:float=0.2,show_error:bool= true) -> void:
 	var anim : String = PARAMETERSPATH+animation+BLENDAMOUNTPATH
 	if !animation_tree:return
+	if !has_animation(animation,show_error):
+		return
 	if animation_tree[anim] == 1.0:return
 	tween_animation = create_tween()
 	tween_animation.tween_method(
@@ -572,13 +614,15 @@ static func get_random_element(array: Array) -> Variant:
 	return array[randi() % array.size()-1]
 
 
-func find_node(node:Node,type:String) -> Variant:
+func find_node(node:Node, type:String) -> Node:
 	for child in node.get_children():
 		if child.is_class(type):
 			return child
-		for grandchild in child.get_children():
-			if grandchild.is_class(type):
-				return grandchild
+
+		var result = find_node(child, type)
+		if result:
+			return result
+
 	return null
 
 

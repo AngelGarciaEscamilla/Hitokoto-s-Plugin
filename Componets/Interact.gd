@@ -73,6 +73,8 @@ func interact(index:int=0) -> void:
 
 func interact_object(obj:Node3D) -> void:
 	if !obj:return
+	if obj.has_method("user_disrupted") && !user.disrupted.is_connected(obj.user_disrupted):
+		user.disrupted.connect(obj.user_disrupted)
 	method(obj,method_interact,[user])
 
 func desactivate_interact(duration : float) -> void:
@@ -101,7 +103,7 @@ func ray_hits(from: Vector3, to: Vector3, excluded_nodes: Array = []) -> bool:
 			continue
 		var ignore : bool = false
 		for n in excluded_nodes:
-			if collider == n or n.is_ancestor_of(collider):
+			if collider == n || n.is_ancestor_of(collider):
 				ignore = true
 				break
 		if ignore:
@@ -114,7 +116,7 @@ func ray_hits(from: Vector3, to: Vector3, excluded_nodes: Array = []) -> bool:
 
 func is_child_of_excluded(node: Node, excluded_nodes: Array) -> bool:
 	for ex in excluded_nodes:
-		if node == ex or node.is_ancestor_of(ex) or ex.is_ancestor_of(node):
+		if node == ex || node.is_ancestor_of(ex) || ex.is_ancestor_of(node):
 			return true
 	return false
 

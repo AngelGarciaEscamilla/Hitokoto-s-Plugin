@@ -8,5 +8,10 @@ func _ready() -> void:
 		if i is Humanoid:
 			i.inventory.slot_select(i.inventory.slot_interactive)
 			i.set_model_relative_to_target()
-			i.examine("run",4)
+			i.play("talk",4)
 
+
+func stop() -> void:
+	for i in data:
+		if i is Humanoid:
+			i.stop("talk")

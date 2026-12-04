@@ -196,7 +196,6 @@ func interact_state() -> void:
 				interact.interact(interact.collider_index)
 
 func jump_button(delta: float):
-	if Input.is_action_pressed(down_key):return
 	if key_input(jump_key,KeyAction.JUST_PRESSED):
 		fall.jump_action(delta)
 

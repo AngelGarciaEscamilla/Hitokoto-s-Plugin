@@ -45,6 +45,10 @@ enum ViewMode {
 
 
 @export var strafe : bool
+@export var time_jump_anim : float = 1.1:
+	set(value):
+		time_jump_anim = value
+		fall.time_jump_anim = time_jump_anim
 @export var interrupt_movement : bool = true
 @export var fall_damage : bool = true
 @export var fallen_enabled : bool = true:
@@ -61,6 +65,7 @@ enum ViewMode {
 		can_crouch = value
 
 @export_group("Range Movement")
+@export var limit_angle_run : float = 35
 @export var range_blocked_wall : float = 0.8
 @export var max_wall_angle: float = 50.0
 @export var step_height: float = 0.3
@@ -142,6 +147,7 @@ var gun_shoulder : Node3D
 var hand_target : Node3D
 var head_pos : Node3D
 var head_mesh : Node3D
+var examine_timer : Timer = Timer.new()
 
 enum StateHands {REPOS,AIM,SHOOT,CHARGING,HOLDITEM,USEITEM}
 
@@ -169,11 +175,12 @@ var reproducing_dialogue_damage : bool
 signal in_cutscene
 signal out_cutscene
 signal in_limit_
-signal disrupted
 
 signal finish_examine(anim:String,disrupted:bool)
 
 func setup_signals_humanoid() -> void:
+	add_child(examine_timer)
+	examine_timer.timeout.connect(examin_stop)
 	var pause_callable = Callable(self, "pause")
 	if !GameTime.in_pause_game.is_connected(pause_callable):
 		GameTime.in_pause_game.connect(pause_callable)
@@ -302,6 +309,7 @@ func create_inventory() -> void:
 
 func examine(anim : String,animation_duration:float=0.0) -> void:
 	if current_state == Entity.State.WALK || current_state == Entity.State.IDLE:
+		examin_stop()
 		if !has_animation(anim):
 			return
 		if interpolation:
@@ -310,15 +318,15 @@ func examine(anim : String,animation_duration:float=0.0) -> void:
 		velocity = Vector3.ZERO
 		set_ik_bones(false,animation_duration)
 		if animation_duration > 0:
-			await get_tree().create_timer(animation_duration).timeout
-			if current_state == Humanoid.State.EXAMINE:
-				examin_stop()
+			examine_timer.wait_time = animation_duration
+			examine_timer.start()
 
 func examin_stop() -> void:
+	if !(current_state == Humanoid.State.EXAMINE):return
+	examine_timer.stop()
 	if interpolation:
 		emit_signal("finish_examine",interpolation.anim_examine)
-	if current_state == Humanoid.State.EXAMINE:
-		current_state = Humanoid.State.IDLE
+	current_state = Humanoid.State.IDLE
 		
 
 func hide_head() -> void:
@@ -428,13 +436,16 @@ func movement_direction(direction:Vector3,delta:float) -> void:
 	if emisor == self && has_meta("alignment"):
 		if get_meta("alignment"):
 			return
-	if !can_move:return
+	if !can_move:
+		return
 	if fall.in_free_fall():
 		return
 	match current_state:
 		State.IDLE:increase_energy(delta)
 		State.WALK:increase_energy(delta)
 		State.RUN:decreased_energy(delta)
+	if get_surface_angle() > limit_angle_run && current_state == State.RUN:
+		run(false)
 	if is_exhausted():
 		current_state = State.WALK
 		return
@@ -630,7 +641,7 @@ func reproduce_damage_dialogue() -> void:
 	if !enabled_dialogue_damage && dialogue.is_talking:return
 	if reproducing_dialogue_damage:return
 	reproducing_dialogue_damage = true
-	var dialogue_damage := get_random_element(dialogues_damage)
+	var dialogue_damage : Variant = get_random_element(dialogues_damage)
 	dialogue.reproduce_dialogue(dialogue_damage)
 	await get_tree().create_timer(dialogue_damage.duration+0.1).timeout
 	reproducing_dialogue_damage = false

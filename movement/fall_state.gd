@@ -25,6 +25,7 @@ var global_event : InputEvent
 @export var dialogue_fall : DialogueData
 
 @export var JUMP_SIZE : float = 19.0
+@export var time_jump_anim : float = 1.1
 @export_range(0,99,0.1) var time_fall : float = 3.0:
 	set(value):
 		time_fall = value
@@ -42,6 +43,8 @@ var state_before_jump_input : int = -1
 var can_move_before : bool
 var cam_move_before : bool
 var no_share_jump : bool
+
+var collision : CollisionShape3D = user_collision()
 
 signal fallen_down
 signal get_up
@@ -93,7 +96,10 @@ func timeout_fall() -> void:
 	is_in_free_fall = true
 
 func jump_action(delta:float) -> void:
+	if user is Entity:
+		if user.get_direction() == user.Direction.BACK && user.strafe:return
 	if !(user is Node3D && user.is_on_floor() && can_jump) || no_share_jump:return
+	if !user.can_move:return
 	emit_signal("jump")
 	timer_fall.start()
 	state_before_jump_input = user.current_state
@@ -101,6 +107,12 @@ func jump_action(delta:float) -> void:
 	method(user,"jump")
 	user_has("velocity",func():user.velocity.y += (JUMP_SIZE *10) * delta)
 	no_share_jump = true
+	if abs(user.velocity.x) > 0.1 || abs(user.velocity.z) > 0.1:
+		if user.has_method("play"):
+			user.play("jump_forward",time_jump_anim,0.2,false)
+	else:
+		if user.has_method("play"):
+			user.play("jump",time_jump_anim,0.2,false)
 	await get_tree().create_timer(cooldown_jump).timeout
 	no_share_jump = false
 
@@ -131,13 +143,13 @@ func impact_floor() -> void:
 		fallen = true
 		init_fall = true
 
-func user_has_collision() -> bool:
+func user_collision() -> CollisionShape3D:
 	if !(user is PhysicsBody3D):
-		return false
+		return null
 	for child in user.get_children():
-		if child is CollisionShape3D && !child.disabled:
-			return true
-	return false
+		if child is CollisionShape3D:
+			return child
+	return null
 
 
 func _input(event:InputEvent) -> void:
@@ -153,7 +165,7 @@ func free_fall_() -> void:
 func _physics_process(delta:float) -> void:
 	if Engine.is_editor_hint():return
 	if !user:return
-	if user_has_collision():
+	if collision && !collision.disabled:
 		if !user.is_on_floor():
 			in_floor = false
 			if init_fall:
@@ -171,7 +183,8 @@ func _physics_process(delta:float) -> void:
 	if !has_state():return
 	match user.current_state:
 		Entity.State.FALL:
-			strength_impact += 10 * delta
+			if collision && !collision.disabled:
+				strength_impact += 10 * delta
 			if !is_in_free_fall:
 				method(user,"movement",[delta])
 			impact_floor()
@@ -190,6 +203,7 @@ func _physics_process(delta:float) -> void:
 func in_free_fall() -> bool:
 	return is_in_free_fall || !timer_get_up.is_stopped()
 
+var n = false
 
 func _process(delta:float) -> void:
 	if Engine.is_editor_hint():return
@@ -202,6 +216,25 @@ func _process(delta:float) -> void:
 					user.camera_move(global_event)
 			else:
 				free_fall_()
+	collision = user_collision()
+	if !collision || collision.disabled:
+		user.velocity.y = 0
+		strength_impact = 0
+		timer_fall.stop()
+	if !raycast_from_node(user.model,Vector3(0,0,-0.5)) && !no_share_jump:
+		if user.is_on_floor() == false && n == false:
+			if user.has_method("play"):
+				user.play("jump_dropoff",time_jump_anim,0.2,false)
+		n = user.is_on_floor()
+
+func raycast_from_node(origin_node: Node3D, start_offset: Vector3, min_drop_distance: float = 1.2, exclude: Array[RID] = [], show_debug: bool = true) -> bool:
+	var space_state = origin_node.get_world_3d().direct_space_state
+	var from = origin_node.global_transform * start_offset
+	var to = from + Vector3(0.0, -min_drop_distance, 0.0)
+	var query = PhysicsRayQueryParameters3D.create(from, to)
+	query.exclude = exclude
+	var result = space_state.intersect_ray(query)
+	return !result.is_empty()
 
 func start_fallen() -> void:
 	if fallen:
@@ -222,15 +255,6 @@ func fallen_action() -> void:
 func stop_timers() -> void:
 	timer_fall.stop()
 	timer_get_up.stop()
-
-func jump_forward(forward_range: float, jump_force: float) -> void:
-	if user.current_state == Entity.State.FALL || user.is_on_wall():return
-	if user is Entity:
-		if user.is_walk_back() || user.get_direction() == Entity.Direction.IDLE:return
-	var forward = -user.transform.basis.z.normalized()
-	user.velocity.y = jump_force
-	user.velocity.x = forward.x * forward_range
-	user.velocity.z = forward.z * forward_range
 
 func timeout_get_up() -> void:
 	to_idle()

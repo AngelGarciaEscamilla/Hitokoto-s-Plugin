@@ -44,14 +44,6 @@ func _ready():
 		set_user()
 		call_deferred("find_sibling")
 
-func is_foot_on_floor() -> bool:
-	if !user:return false
-	for i in get_tree().get_nodes_in_group("sole"):
-		if user.is_ancestor_of(i) && i is RayCast3D && i.is_colliding():
-			return true
-	return false
-
-
 func find_sibling():
 	crouch = find_node(user,"CrouchState")
 	inventory = find_node(user,"Inventory")
@@ -78,10 +70,11 @@ func _process(delta:float) -> void:
 		target_speed = Vector2(0,user.direction.length()).normalized()
 		if user.current_state == Entity.State.IDLE:
 			target_speed = Vector2.ZERO
+	
 	current_speed = current_speed.move_toward(-target_speed,strafe_acc*delta)
 	var strafe_input = Vector2(current_speed.x,-current_speed.y)
 	var blend :float = 1.0 - exp(-blend_speed * delta)
-	smooth_fall = lerp(smooth_fall,float(!is_foot_on_floor() && !user.is_on_floor() && user.collidable),0.1)
+	smooth_fall = lerp(smooth_fall,float(!user.is_on_floor() && user.collidable),0.1)
 	smooth_fallen = lerp(smooth_fallen,float("current_state" in user && user.current_state == Humanoid.State.FALLEN),0.1)
 	value_examine = lerp(value_examine,float("current_state" in user && user.current_state == Humanoid.State.EXAMINE && !anim_examine.is_empty()),blend)
 	value_aim = lerp(value_aim,float(inventory.aim),blend)

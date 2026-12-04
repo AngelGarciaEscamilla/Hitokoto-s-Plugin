@@ -30,6 +30,7 @@ var is_visible : VisibleOnScreenEnabler3D = VisibleOnScreenEnabler3D.new()
 var sound_take : SFX = SFX.new()
 
 var alignment_object : bool 
+var is_playing : bool
 
 var body_ : Player
 
@@ -91,6 +92,11 @@ func i(body: Node) -> void:
 			dissapear()
 
 
+func user_disrupted() -> void:
+	stop()
+	if alignment_object:
+		dissapear()
+
 func started_alignment() -> void:
 	if body_:
 		body_.interact.interact_process = true
@@ -101,29 +107,24 @@ func stop_alignment() -> void:
 
 func take_anim() -> void:
 	if !body_.has_method(call_method_interacter):return
+	is_playing = true
 	method(body_,"freeze",[true])
 	method(body_,call_method_interacter,[examin_anim,duration_take+duration_save])
-	await get_tree().process_frame
-	if "current_state" in body_ && body_.current_state != Humanoid.State.EXAMINE:
-		stop()
-		return
 	await get_tree().create_timer(duration_take).timeout
-	alignment_object = true
 	give_item()
-	if duration_save >= 0.1:
+	alignment_object = true
+	if duration_save >= 0.1 && is_playing:
 		await get_tree().create_timer(duration_save-0.1).timeout
-	if !body_ || ("current_state" in body_ && body_.current_state != Humanoid.State.EXAMINE):
-		stop()
-		dissapear()
-		return
-	alignment_object = false
 	body_.interact.interact_process = false
-	method(body_,"freeze",[false])
+	stop()
 	dissapear()
 
 func stop() -> void:
-	alignment_object = false
-	method(body_,"freeze",[false])
+	if is_playing:
+		print("wdadw")
+		alignment_object = false
+		is_playing = false
+		method(body_,"freeze",[false])
 
 func give_item() -> void:
 	if body_:

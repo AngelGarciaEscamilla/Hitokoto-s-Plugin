@@ -46,6 +46,8 @@ func enter(body:Node3D) -> void:
 		var kick_strength : float = body.linear_velocity.length()
 		if kick_strength > strenght_limit:
 			method(user,"push",[kick_strength])
+			if is_instance_valid(user) && user.has_signal("disrupted"):
+				user.emit_signal("disrupted")
 			emit_signal("push",kick_strength)
 
 func _exit_tree():

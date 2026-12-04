@@ -85,4 +85,5 @@ func exit_() -> void:
 	if !captured_mouse:
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	camera.current = true
-	current_camera.make_current()
+	if current_camera:
+		current_camera.make_current()

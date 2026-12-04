@@ -182,17 +182,20 @@ func create_ui(dialogue:DialogueData) -> void:
 					subtitles.set(property_name,dialogue.propertys[property_name])
 		method(subtitles,"enter")
 
-func reset_ui() -> void:
+func reset_ui(delete_audio:bool=true) -> void:
 	if subtitles_exist():
 		subtitles.text = subtitles.text.replace(current_text_dialogue,"")
 		if subtitles.text.is_empty():
 			await method(subtitles,"exit")
-
-	if voice && voice.is_inside_tree():
-		voice.queue_free()
-	is_talking = false
+	if delete_audio:
+		reset_voice()
 	if get_parent() == get_tree().current_scene:
 		queue_free()
+	is_talking = false
+
+func reset_voice() -> void:
+	if voice && voice.is_inside_tree():
+		voice.queue_free()
 
 func subtitles_exist() -> bool:
 	return subtitles && subtitles.is_inside_tree()
@@ -220,12 +223,12 @@ func find_animation_node(node: Node) -> AnimationMixer:
 		return node
 	for child in node.get_children():
 		var result = find_animation_node(child)
-		if result:
+		if result && result.name == "animations":
 			return result
 	return null
 
 func pause_conversation() -> void:
-	reset_ui()
+	reset_ui(false)
 	if in_conversation:
 		pause = true
 
