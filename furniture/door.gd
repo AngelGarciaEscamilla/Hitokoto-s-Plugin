@@ -48,6 +48,9 @@ var sfx : SFX = SFX.new()
 var door_anim :Tween 
 var body_ : Node3D
 
+var move_door : bool
+var is_playing : bool
+
 signal kick
 
 func _ready() -> void:
@@ -97,8 +100,7 @@ func set_door_faces(value:bool) -> void:
 
 func get_door_faces() -> bool:
 	return door_front.enabled && door_back.enabled
-
-var move_door : bool
+	
 
 func ray_collider() -> void:
 	if !door_tree:return
@@ -166,14 +168,22 @@ func play_effect_sound(sfx:SFX,audio:AudioStream) -> void:
 	sfx.stream = audio
 	sfx.play()
 
+func user_disrupted() -> void:
+	is_playing = false
+	sfx.stop()
+
 func kick_anim() -> void:
 	if !body_.has_method(call_method_kicker):return
+	is_playing = true
 	method(body_,"freeze",[true])
 	method(body_,call_method_kicker,[examin_anim,duration_kick])
+	play_effect_sound(sfx,door_kick)
 	await get_tree().create_timer(duration_kick).timeout
-	emit_signal("kick")
-	body_.interact.interact_process = false
-	method(body_,"freeze",[false])
+	if is_playing:
+		emit_signal("kick")
+		body_.interact.interact_process = false
+		method(body_,"freeze",[false])
+		is_playing = false
 
 func method(node:Node,method:String,args := []) -> void:
 	if !node:return

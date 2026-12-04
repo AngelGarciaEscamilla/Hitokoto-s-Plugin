@@ -55,7 +55,7 @@ func get_bodies() -> Array[Node3D]:
 	var f : Array[Node3D] = []
 	for i in ray.get_overlapping_bodies():
 		if (i.get_parent() is Marker3D || i.get_parent() is BoneAttachment3D):continue
-		if i is CollisionObject3D && !(i is PhysicalBone3D) && !(i == user):
+		if i is CollisionObject3D && !(i is PhysicalBone3D) && !(i == user) && !user.is_ancestor_of(i):
 			f.append(i)
 	return f
 

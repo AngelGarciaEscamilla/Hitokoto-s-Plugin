@@ -1107,7 +1107,7 @@ func get_weapon(slot:int) -> Weapon:
 
 func set_weapon(slot:int,weapon:Weapon) -> void:
 	slots[slot] = weapon
-	if slot == current_slot:
+	if slot == current_slot && current_slot != slot_interactive:
 		current_weapon = weapon
 
 func get_charger(slot:int) -> float:
