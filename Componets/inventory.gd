@@ -107,8 +107,20 @@ var captured : bool
 var reboot_repos : bool
 var user_strafe_init : bool
 
-var current_item : Item
-var current_weapon : Weapon
+var current_item : Item:
+	set(value):
+		current_item = value
+		emit_signal("setter_current_item",current_item)
+
+signal setter_current_item(item:Item)
+
+var current_weapon : Weapon:
+	set(value):
+		current_weapon = value
+		emit_signal("setter_current_weapon",current_weapon)
+
+signal setter_current_weapon(weapon:Weapon)
+
 var current_weapon_load: Weapon
 
 const METAPATHFOV : String = "target_fov"
@@ -118,7 +130,7 @@ const BLENDAMOUNTPATH : String = "/blend_amount"
 signal use_item(item:Item)
 signal shoot_weapon(weapon:Weapon)
 signal charger_weapon(weapon:Weapon)
-signal aim_weapon
+signal aim_weapon(weapon:Weapon)
 signal repos_weapon(weapon:Weapon)
 signal reboot_hand()
 signal add_hand()
@@ -331,18 +343,20 @@ func hide_inventory(ignore_freeze : bool = false) -> void:
 	method(inventory_panel,"hide",[self])
 	if user.velocity == Vector3.ZERO && !ignore_freeze:
 		user_method("freeze",[false])
-	if inventory && !inventory.get_selected_items().is_empty():
+	if inventory && inventory.get_selected_items():
 		if !is_interacted():
 			slot_select(slot_interactive)
 		else:
 			load_item(current_item)
+	else:
+		current_item = null
 	inventory_panel.process_mode = Node.PROCESS_MODE_DISABLED
 
 func select_item(index: int)  -> void:
 	slots[slot_interactive] = inventory_slots[index]
 	current_item = inventory_slots[index]
 	current_item_index = index
-	set_description_panel(inventory_slots[index].description.current_lenguage_text())
+	set_description_panel(current_item.description.current_lenguage_text())
 
 func used_item(item:Item) -> void:
 	if is_using || !item || !(is_interacted() && flag_change_inventory && !in_inventory):return
@@ -445,9 +459,20 @@ func remove_item(index:int) -> void:
 	if inventory:
 		inventory.remove_item(index)
 	current_item = null
+	adjust_inventory()
 	set_slot_interactive(null)
 	set_description_panel("")
 	reboot_asset_in_hand()
+
+func adjust_inventory() -> void:
+	var index_ = -1
+	for i in inventory_slots:
+		index_ += 1
+		if !i:
+			continue
+		else:
+			inventory_slots[index_-1] = i
+			inventory_slots[index_] = null
 
 func timeout_use_item() -> void:
 	flag_change_inventory = true
@@ -738,9 +763,9 @@ func shoot() -> void:
 		return
 	method(current_cam,("add_trauma"),[current_weapon.trauma])
 	current_asset_method("shoot")
+	emit_signal("shoot_weapon",current_weapon)
 	await get_tree().create_timer(current_weapon.delay_to_shoot).timeout
 	create_bullet(current_weapon)
-	emit_signal("shoot_weapon",current_weapon)
 	flag_show_inventory = false
 	timer_shoot.start()
 	if !current_weapon.is_melee():
@@ -930,7 +955,7 @@ func aim_action() -> void:
 	await get_tree().process_frame
 	reboot_charger_action()
 	current_asset_method("aim",[true])
-	emit_signal("aim_weapon")
+	emit_signal("aim_weapon",current_weapon)
 
 ###########################################################################################
 #ANIMATION
@@ -967,6 +992,20 @@ func stop(animation:String,interpolation:float=0.2) -> void:
 		animation_tree.set(PARAMETERSPATH + animation + BLENDAMOUNTPATH, value),
 	value_init, 0.0, interpolation)
 	tween_animation.tween_callback(tween_animation.kill)
+	restart_anim(animation+"_seek")
+
+func find_time_seek(name) -> bool:
+	var blend_tree: AnimationNodeBlendTree = animation_tree.tree_root
+	for node_name in blend_tree.get_node_list():
+		var node = blend_tree.get_node(node_name)
+		if node is AnimationNodeTimeSeek:
+			return true
+	return false
+
+func restart_anim(seek_name: String) -> void:
+	if !find_time_seek(seek_name):return
+	animation_tree.set("parameters/" + seek_name + "/seek_request", 0.0)
+
 
 func reboot_animation_per_weapon(path:String) -> void:
 	var index : int = -1

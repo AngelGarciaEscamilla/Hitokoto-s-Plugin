@@ -47,6 +47,9 @@ func _ready():
 func find_sibling():
 	crouch = find_node(user,"CrouchState")
 	inventory = find_node(user,"Inventory")
+	inventory.setter_current_item.connect(setter_item_in_hand)
+	inventory.shoot_weapon.connect(setter_weapon_in_hand)
+	inventory.charger_weapon.connect(setter_weapon_in_hand)
 	fall = find_node(user,"FallState")
 	animation_tree = find_node(user,"AnimationTree")
 
@@ -61,6 +64,8 @@ func find_node(node: Node, class_type:String) -> Node:
 			return result
 	return null
 
+var except : bool = true
+
 
 func _process(delta:float) -> void:
 	if Engine.is_editor_hint() || !animation_tree: return
@@ -70,23 +75,23 @@ func _process(delta:float) -> void:
 		target_speed = Vector2(0,user.direction.length()).normalized()
 		if user.current_state == Entity.State.IDLE:
 			target_speed = Vector2.ZERO
-	
 	current_speed = current_speed.move_toward(-target_speed,strafe_acc*delta)
 	var strafe_input = Vector2(current_speed.x,-current_speed.y)
 	var blend :float = 1.0 - exp(-blend_speed * delta)
-	smooth_fall = lerp(smooth_fall,float(!user.is_on_floor() && user.collidable),0.1)
-	smooth_fallen = lerp(smooth_fallen,float("current_state" in user && user.current_state == Humanoid.State.FALLEN),0.1)
+	smooth_fall = lerp(smooth_fall,float(!except && !user.is_on_floor() && user.collidable),blend)
+	smooth_fallen = lerp(smooth_fallen,float("current_state" in user && user.current_state == Humanoid.State.FALLEN),blend)
 	value_examine = lerp(value_examine,float("current_state" in user && user.current_state == Humanoid.State.EXAMINE && !anim_examine.is_empty()),blend)
 	value_aim = lerp(value_aim,float(inventory.aim),blend)
 	value_shoot = lerp(value_shoot,float(inventory.is_shooting),blend)
 	value_charger = lerp(value_charger,float(inventory.is_charging()),blend)
 	value_repos = lerp(value_repos,1.0,blend)
-
 	animation_tree.set(animation_paths[0],strafe_input)
 	current_velocity = lerp(current_velocity,user.velocity.length(),7.0 * delta)
 	animation_tree.set(animation_paths[1],current_velocity)
 	animation_tree.set(animation_paths[2],smooth_fall)
 	animation_tree.set(animation_paths[3],smooth_fallen)
+
+	
 	animation_tree.set("parameters/"+anim_examine+"/blend_amount",value_examine)
 	if current_weapon_anim && current_weapon_anim != inventory.current_weapon:
 		var tween = create_tween().set_parallel(true)
@@ -109,11 +114,32 @@ func _process(delta:float) -> void:
 		
 	value_hold_item = lerp(value_hold_item,float(inventory && inventory.current_asset_in_hand()),blend)
 	value_use_item = lerp(value_use_item,float(inventory && inventory.is_using),blend)
-	if inventory && inventory.current_item:
+	if current_item_anim && current_item_anim != inventory.current_item && !inventory.in_inventory:
+		animation_tree.set("parameters/"+current_item_anim.hold_anim+"/blend_amount",value_hold_item)
+		animation_tree.set("parameters/"+current_item_anim.use_anim+"/blend_amount",value_use_item)
+	if inventory && inventory.current_item && !inventory.in_inventory:
 		if !current_item_anim:
 			current_item_anim = inventory.current_item
 		animation_tree.set("parameters/"+inventory.current_item.hold_anim+"/blend_amount",value_hold_item)
 		animation_tree.set("parameters/"+inventory.current_item.use_anim+"/blend_amount",value_use_item)
-	if current_item_anim:
-		animation_tree.set("parameters/"+current_item_anim.hold_anim+"/blend_amount",value_hold_item)
-		animation_tree.set("parameters/"+current_item_anim.use_anim+"/blend_amount",value_use_item)
+
+func setter_item_in_hand(item:Item) -> void:
+	if !item:return
+	restart_anim(item.use_anim+"_seek")
+
+func setter_weapon_in_hand(weapon:Weapon) -> void:
+	if !weapon:return
+	restart_anim("shoot"+inventory.current_weapon.type_weapon+"_seek")
+	restart_anim("charger"+inventory.current_weapon.type_weapon+"_seek")
+
+func find_time_seek(name) -> bool:
+	var blend_tree: AnimationNodeBlendTree = animation_tree.tree_root
+	for node_name in blend_tree.get_node_list():
+		var node = blend_tree.get_node(node_name)
+		if node is AnimationNodeTimeSeek:
+			return true
+	return false
+
+func restart_anim(seek_name: String) -> void:
+	if !find_time_seek(seek_name):return
+	animation_tree.set("parameters/" + seek_name + "/seek_request", 0.0)

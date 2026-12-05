@@ -20,6 +20,7 @@ metadata/_custom_type_script = "uid://dxy5ox0runloa"
 [resource]
 script = ExtResource("1_nmcff")
 weight = 1.4
+time_use = 1.3
 description = SubResource("Resource_1f3qj")
 sound_take = ExtResource("5_3ae4x")
 to_received = "Energy_limit"

@@ -121,7 +121,6 @@ func take_anim() -> void:
 
 func stop() -> void:
 	if is_playing:
-		print("wdadw")
 		alignment_object = false
 		is_playing = false
 		method(body_,"freeze",[false])

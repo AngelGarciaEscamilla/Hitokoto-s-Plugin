@@ -498,6 +498,7 @@ func play(animation:String,time:float=0.0,interpolation:float=0.2,show_error:boo
 	if !has_animation(animation,show_error):
 		return
 	if animation_tree[anim] == 1.0:return
+	restart_anim(animation+"_seek")
 	tween_animation = create_tween()
 	tween_animation.tween_method(
 	func(value):
@@ -517,6 +518,19 @@ func stop(animation:String,interpolation:float=0.2) -> void:
 		animation_tree.set(PARAMETERSPATH + animation + BLENDAMOUNTPATH, value),
 	value_init, 0.0, interpolation)
 	tween_animation.tween_callback(tween_animation.kill)
+
+
+func find_time_seek(name) -> bool:
+	var blend_tree: AnimationNodeBlendTree = animation_tree.tree_root
+	for node_name in blend_tree.get_node_list():
+		var node = blend_tree.get_node(node_name)
+		if node is AnimationNodeTimeSeek:
+			return true
+	return false
+
+func restart_anim(seek_name: String) -> void:
+	if !find_time_seek(seek_name):return
+	animation_tree.set("parameters/" + seek_name + "/seek_request", 0.0)
 
 #########################################################################################################
 #STADISTICS

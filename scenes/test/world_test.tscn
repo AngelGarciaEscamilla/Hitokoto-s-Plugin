@@ -621,7 +621,7 @@ ammo = {
 "general_ammo": 0,
 "melee": 0
 }
-inventory_slots = Array[ExtResource("23_brtl8")]([ExtResource("41_s5fh0"), null, null])
+inventory_slots = Array[ExtResource("23_brtl8")]([ExtResource("41_s5fh0"), ExtResource("41_s5fh0"), null])
 dialogues_damage = Array[ExtResource("31_5rxwi")]([SubResource("Resource_kv82n"), SubResource("Resource_lhud8")])
 exhausted_dialogue = SubResource("Resource_wa62t")
 dialogue_fall = SubResource("Resource_brtl8")
