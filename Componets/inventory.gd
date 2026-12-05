@@ -992,6 +992,7 @@ func stop(animation:String,interpolation:float=0.2) -> void:
 		animation_tree.set(PARAMETERSPATH + animation + BLENDAMOUNTPATH, value),
 	value_init, 0.0, interpolation)
 	tween_animation.tween_callback(tween_animation.kill)
+	await tween_animation.finished
 	restart_anim(animation+"_seek")
 
 func find_time_seek(name) -> bool:
