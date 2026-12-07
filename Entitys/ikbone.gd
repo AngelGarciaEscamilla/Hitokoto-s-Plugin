@@ -24,7 +24,8 @@ var anim : Tween
 
 func _ready() -> void:
 	for i in foots:
-		bones_idx.append(skeleton.find_bone(i[4]))
+		if skeleton:
+			bones_idx.append(skeleton.find_bone(i[4]))
 		get_node_or_null(i[0]).start()
 	var root = get_parent().get_parent().get_parent().get_parent().get_parent()
 	if !(root is Window) && !user:

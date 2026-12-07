@@ -5,7 +5,6 @@ class_name NPC extends Humanoid
 enum Behaviour {REST,WALK,TALKING,FALL,FALLEN}
 
 var not_change_property_freeze : Dictionary = {}
-var move_head : bool = true
 var is_freeze : bool 
 @export var target_look : Node3D
 @export var target : NodePath

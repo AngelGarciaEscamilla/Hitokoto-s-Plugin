@@ -756,7 +756,6 @@ func shoot() -> void:
 	if !aim:
 		aim = true
 		shoot_no_aim = true
-		await get_tree().create_timer(interval_asset_time).timeout
 	if !is_shooting:
 		return
 	if current_slot != slot:

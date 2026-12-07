@@ -65,6 +65,7 @@ enum ViewMode {
 		can_crouch = value
 
 @export_group("Range Movement")
+@export var move_head : bool = true
 @export var limit_angle_run : float = 35
 @export var range_blocked_wall : float = 0.8
 @export var max_wall_angle: float = 50.0
@@ -517,9 +518,16 @@ func movement_model(target: Node3D, velocity: Vector2, delta: float) -> void:
 
 func animation_rotate_look(delta:float)  -> void:
 	if !model:return
-	neck.look_at(target_sight.global_position,Vector3.UP,true)
-	neck_rotation = neck.rotation
-	measurement = -measurement_shoulder
+	if move_head:
+		neck.look_at(target_sight.global_position,Vector3.UP,true)
+		neck_rotation = neck.rotation
+		measurement = -measurement_shoulder
+		over_shoulder = is_on_over_shoulder_view(neck.rotation_degrees)
+		
+	else:
+		neck.rotation_degrees = Vector3.ZERO
+	neck.rotation.y = clamp(neck.rotation.y,-1,1)
+	rotate_model_assign()
 	if can_move:
 		if view_mode == ViewMode.FAR:
 				if inventory.aim && current_state == State.IDLE:
@@ -534,9 +542,13 @@ func animation_rotate_look(delta:float)  -> void:
 				method(model,"over_shoulder_view",[Vector3.RIGHT])
 			else:
 				method(model,"over_shoulder_view",[Vector3.LEFT])
-	over_shoulder = is_on_over_shoulder_view(neck.rotation_degrees)
-	neck.rotation.y = clamp(neck.rotation.y,-1,1)
-	rotate_model_assign()
+
+func rotate_model_assign() -> void:
+	rotation_body = Quaternion.from_euler(Vector3(deg_to_rad(-neck.rotation_degrees.x),deg_to_rad(neck.rotation_degrees.y),0.0))
+	if !inventory.aim:
+		torso_in_view()
+	else:
+		torso_in_stroke()
 
 func out_of_neck(limit:float = 1.0) -> bool:
 	if neck:
@@ -593,13 +605,6 @@ func look_axis_y(target: Vector3, speed_rotation: float = 1):
 			(speed_rotation * 10) * get_process_delta_time()
 		)
 		global_transform.basis = interpolated_basis.orthonormalized()
-
-func rotate_model_assign() -> void:
-	rotation_body = Quaternion.from_euler(Vector3(deg_to_rad(-neck.rotation_degrees.x),deg_to_rad(neck.rotation_degrees.y),0.0))
-	if !inventory.aim:
-		torso_in_view()
-	else:
-		torso_in_stroke()
 
 func torso_in_view() -> void:
 	if neck_ik && torso_ik:
